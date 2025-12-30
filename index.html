@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ethical Risk Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: white;
+    min-height: 100vh;
+
+    /* 🔥 ADDED BACKGROUND IMAGE (ONLY CHANGE) */
+    background:
+        linear-gradient(rgba(31,35,77,0.88), rgba(91,97,185,0.88)),
+        url(https://media.licdn.com/dms/image/v2/D4E22AQE75fetJBpL9g/feedshare-shrink_1280/B4EZQWtEYdGcAk-/0/1735547701532?e=2147483647&v=beta&t=DxE_lWskP-c_n4LCQaboBuV8MtrKUcxkglZtimFpi9U);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+
+/* NAVBAR */
+.navbar {
+    display: flex;
+    gap: 25px;
+    padding: 16px 30px;
+    background: rgba(0,0,0,0.4);
+    position: sticky;
+    top: 0;
+}
+.navbar a {
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+}
+.navbar a:hover { color: #ff4c4c; }
+
+/* PAGE CONTROL */
+.page { display: none; }
+.page.active { display: block; }
+
+/* HOME */
+.home {
+    padding: 90px 60px;
+    max-width: 900px;
+}
+.home h1 {
+    font-size: 56px;
+    margin-bottom: 16px;
+}
+.home p {
+    font-size: 18px;
+    line-height: 1.6;
+}
+.hero-buttons {
+    margin-top: 30px;
+}
+.hero-buttons button {
+    padding: 12px 26px;
+    border-radius: 6px;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    margin-right: 12px;
+}
+.view-btn {
+    background: white;
+    color: black;
+}
+.learn-btn {
+    background: rgba(255,255,255,0.25);
+    color: white;
+}
+
+/* DASHBOARD */
+.container {
+    padding: 30px 60px;
+}
+.card {
+    background-color: #eef1fb;
+    color: black;
+    padding: 22px;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+    margin-bottom: 28px;
+}
+.metric { margin: 8px 0; }
+
+.badge {
+    padding: 6px 14px;
+    border-radius: 14px;
+    color: white;
+    font-weight: 600;
+}
+.low { background: #198754; }
+.medium { background: #ffc107; color: black; }
+.high { background: #dc3545; }
+
+.chart-container {
+    width: 720px;
+    height: 420px;
+}
+
+/* SIMPLE PAGES */
+.simple-page {
+    padding: 80px 60px;
+    max-width: 1000px;
+    line-height: 1.7;
+}
+.simple-page h1 {
+    font-size: 42px;
+    margin-bottom: 20px;
+}
+.simple-page h3 {
+    margin-top: 28px;
+}
+.simple-page ul {
+    margin-left: 20px;
+}
+
+/* CHATBOT */
+.chatbox {
+    height: 280px;
+    background: white;
+    color: black;
+    padding: 12px;
+    border-radius: 10px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+}
+.chat-msg { margin: 6px 0; }
+.user { font-weight: bold; }
+.bot { color: #0d6efd; }
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <a onclick="showPage('home')">Home</a>
+    <a onclick="showPage('dashboard')">Dashboard</a>
+    <a onclick="showPage('about')">About</a>
+    <a onclick="showPage('chatbot')">Chatbot</a>
+</div>
+
+<!-- HOME -->
+<div id="home" class="page active">
+<div class="home">
+    <h1>Ethical Risk Dashboard</h1>
+    <p>
+        A modern, immersive experience for understanding fairness, bias,
+        and ethical risk in AI-driven decision systems.
+    </p>
+    <div class="hero-buttons">
+        <button class="view-btn" onclick="showPage('dashboard')">▶ View Dashboard</button>
+        <button class="learn-btn" onclick="showPage('about')">ℹ Learn More</button>
+    </div>
+</div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="page">
+<div class="container">
+
+<div class="card">
+    <input type="file" id="csvFile" accept=".csv">
+    <button onclick="uploadCSV()">Upload CSV</button>
+</div>
+
+<div class="card" id="output">
+    <h3>Explainable AI Output</h3>
+    <p class="metric">Upload a CSV file to view results.</p>
+</div>
+
+<div class="card">
+    <div class="chart-container">
+        <canvas id="approvalChart"></canvas>
+    </div>
+</div>
+
+</div>
+</div>
+
+<!-- ABOUT (UPDATED CONTENT ONLY) -->
+<div id="about" class="page">
+<div class="simple-page">
+    <h1>About This Project</h1>
+
+    <p>
+        The <b>Ethical Risk Dashboard</b> is an AI ethics evaluation system designed
+        to analyze fairness and bias in AI-driven decision-making processes.
+        It provides transparent, explainable insights using real-world datasets
+        such as loan approval records.
+    </p>
+
+    <h3>Project Objective</h3>
+    <p>
+        The primary goal of this project is to identify and measure ethical risks
+        in automated decision systems by comparing approval outcomes across
+        sensitive demographic groups.
+    </p>
+
+    <h3>How the System Works</h3>
+    <ul>
+        <li>Users upload a CSV dataset containing demographic attributes and approval decisions.</li>
+        <li>The system calculates approval rates for different groups.</li>
+        <li>Bias is measured as the difference between group approval rates.</li>
+        <li>Fairness is derived from the bias score.</li>
+        <li>An ethical risk level (Low, Medium, High) is assigned.</li>
+    </ul>
+
+    <h3>Key Metrics Used</h3>
+    <ul>
+        <li><b>Approval Rate</b> – Percentage of approved cases per group</li>
+        <li><b>Bias Score</b> – Absolute difference between group approval rates</li>
+        <li><b>Fairness Score</b> – Indicates equity in decision-making</li>
+        <li><b>Risk Level</b> – Severity of ethical risk</li>
+    </ul>
+
+    <h3>Applications</h3>
+    <ul>
+        <li>AI fairness auditing</li>
+        <li>Responsible AI research</li>
+        <li>Academic projects and demonstrations</li>
+        <li>Ethical compliance analysis</li>
+    </ul>
+
+    <p>
+        This project aligns with modern principles of <b>Responsible AI</b>,
+        promoting transparency, accountability, and fairness in automated systems.
+    </p>
+</div>
+</div>
+
+<!-- CHATBOT -->
+<div id="chatbot" class="page">
+<div class="simple-page">
+    <h1>Ethics Assistant Chatbot</h1>
+    <div class="chatbox" id="chatbox"></div>
+    <input id="chatInput" type="text" placeholder="Ask about bias, fairness, risk..."
+    style="width:75%; padding:8px;">
+    <button onclick="sendMessage()">Send</button>
+</div>
+</div>
+
+<script>
+function showPage(id) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+/* DASHBOARD LOGIC (UNCHANGED) */
+let chartInstance=null;
+
+function uploadCSV(){
+    const f=document.getElementById("csvFile").files[0];
+    if(!f) return alert("Upload CSV");
+    const r=new FileReader();
+    r.onload=e=>parseCSV(e.target.result);
+    r.readAsText(f);
+}
+
+function parseCSV(t){
+    const rows=t.trim().split("\n");
+    const h=rows[0].split(",").map(x=>x.trim().toLowerCase());
+    const g=h.indexOf("gender"), a=h.indexOf("approved");
+    let mt=0,ma=0,ft=0,fa=0;
+
+    for(let i=1;i<rows.length;i++){
+        const c=rows[i].split(",");
+        if(c[g].trim().toLowerCase()=="male"){mt++;ma+=+c[a];}
+        if(c[g].trim().toLowerCase()=="female"){ft++;fa+=+c[a];}
+    }
+
+    const mr=mt?ma/mt:0, fr=ft?fa/ft:0;
+    const bias=Math.abs(mr-fr), fair=1-bias;
+
+    let r="LOW",cls="low";
+    if(bias>0.5){r="HIGH";cls="high";}
+    else if(bias>0.2){r="MEDIUM";cls="medium";}
+
+    document.getElementById("output").innerHTML=`
+        <h3>Explainable AI Output</h3>
+        <p class="metric"><b>Male Approval Rate:</b> ${mr.toFixed(2)}</p>
+        <p class="metric"><b>Female Approval Rate:</b> ${fr.toFixed(2)}</p>
+        <p class="metric"><b>Bias Score:</b> ${bias.toFixed(2)}</p>
+        <p class="metric"><b>Fairness Score:</b> ${fair.toFixed(2)}</p>
+        <p class="metric"><b>Risk Level:</b> <span class="badge ${cls}">${r}</span></p>
+    `;
+    drawChart(mr,fr);
+}
+
+function drawChart(m,f){
+    const ctx=document.getElementById("approvalChart");
+    if(chartInstance) chartInstance.destroy();
+    chartInstance=new Chart(ctx,{
+        type:"bar",
+        data:{
+            labels:["Male","Female"],
+            datasets:[{
+                label:"Approval Rate",
+                data:[m,f],
+                backgroundColor:["#dc3545","#0d6efd"],
+                borderRadius:8,
+                barThickness:80
+            }]
+        },
+        options:{scales:{y:{min:0,max:1}}}
+    });
+}
+
+/* CHATBOT */
+function sendMessage(){
+    const input=document.getElementById("chatInput");
+    const msg=input.value.trim();
+    if(!msg) return;
+
+    const box=document.getElementById("chatbox");
+    box.innerHTML+=`<div class="chat-msg user">You: ${msg}</div>`;
+
+    const q=msg.toLowerCase();
+    let reply="This project focuses on ethical risk assessment in AI systems.";
+
+    if(q.includes("how") && q.includes("work"))
+        reply="The project works by analyzing CSV data, calculating approval rates for different groups, measuring bias, computing fairness scores, and assigning an ethical risk level.";
+
+    else if(q.includes("bias"))
+        reply="Bias is calculated as the absolute difference between male and female approval rates.";
+
+    else if(q.includes("fairness"))
+        reply="Fairness score is calculated as 1 minus the bias score. Higher fairness means more ethical decisions.";
+
+    else if(q.includes("risk"))
+        reply="Risk level indicates the severity of ethical imbalance. Low risk means fair decisions, while high risk indicates strong bias.";
+
+    else if(q.includes("csv"))
+        reply="The CSV file should contain columns like gender and approved. The system uses this data to analyze fairness.";
+
+    else if(q.includes("use") || q.includes("application"))
+        reply="This project is used for AI fairness auditing, academic research, responsible AI evaluation, and ethical compliance analysis.";
+
+    else if(q.includes("dashboard"))
+        reply="The dashboard visualizes approval rates, bias scores, fairness scores, and ethical risk using charts and metrics.";
+
+    else if(q.includes("project"))
+        reply="This Ethical Risk Dashboard evaluates fairness, bias, and ethical risks in AI-driven decision-making systems.";
+
+    box.innerHTML+=`<div class="chat-msg bot">Bot: ${reply}</div>`;
+    box.scrollTop=box.scrollHeight;
+    input.value="";
+}
+</script>
+
+</body>
+</html>
